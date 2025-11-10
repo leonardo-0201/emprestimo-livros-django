@@ -1,0 +1,16 @@
+# Ambiente virtual
+venv/
+__pycache__/
+*.pyc
+
+# Banco de dados local
+db.sqlite3
+
+# Arquivos temporários
+*.log
+*.pot
+*.py[cod]
+*$py.class
+
+# Configurações locais
+.env

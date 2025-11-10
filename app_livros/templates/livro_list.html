@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Livros{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Lista de Livros</h4>
+            <a href="{% url 'cadastrar_livro' %}" class="btn btn-light btn-sm">+ Cadastrar Livro</a>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <input type="text" name="busca" value="" class="form-control" placeholder="Buscar por título ou autor">
+                </div>
+                <div class="col-md-4">
+                    <select name="disponivel" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="disponiveis" {% if disponibilidade == 'disponiveis' %}selected{% endif %}>Somente disponíveis</option>
+                        <option value="emprestados" {% if disponibilidade == 'emprestados' %}selected{% endif %}>Somente emprestados</option>
+                        <option value="baixados" {% if disponibilidade == 'baixados' %}selected{% endif %}>Somente baixados</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                </div>
+            </form>
+
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Gênero</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for livro in page_obj %}
+                    <tr>
+                        <td>{{ livro.titulo }}</td>
+                        <td>{{ livro.autor }}</td>
+                        <td>{{ livro.genero }}</td>
+                        <td>
+                            {% if not livro.disponivel %}
+                              <span class="badge bg-secondary">Baixado</span>
+                            {% elif livro.emprestimo %}
+                              <span class="badge bg-danger">Emprestado</span>
+                            {% else %}
+                              <span class="badge bg-success">Disponível</span>
+                            {% endif %}
+                          </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                {% if not livro.disponivel %}
+                                    <a href="{% url 'emprestar_livro' livro.id %}" class="btn btn-primary disabled">Emprestar</a>
+                                {% elif not livro.emprestado %}
+                                    <a href="{% url 'emprestar_livro' livro.id %}" class="btn btn-primary">Emprestar</a>
+                                {% elif livro.emprestimo %}
+                                    <a href="{% url 'devolver_livro' livro.emprestimo.id %}" class="btn btn-warning">Devolver</a>
+                                {% endif %}
+                                <a href="{% url 'editar_livro' livro.id %}" class="btn btn-secondary">Editar</a>
+                                <a href="{% url 'excluir_livro' livro.id %}" class="btn btn-danger" onclick="return confirm('Deseja excluir este livro?')">Excluir</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">Nenhum livro encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Paginação -->
+            <nav aria-label="Navegação">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&busca={{ busca }}&disponivel={{ disponibilidade }}">Anterior</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                    {% endif %}
+
+                    <li class="page-item disabled">
+                        <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&busca={{ busca }}&disponivel={{ disponibilidade }}">Próxima</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Próxima</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+{% endblock %}
